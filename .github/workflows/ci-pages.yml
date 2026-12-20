@@ -6,10 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Só leitura por padrão: o build roda código de dependências (npm ci) e não precisa de mais.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -25,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Dependências sem vulnerabilidades conhecidas
+        run: npm audit --audit-level=moderate
       - run: npx ng test --watch=false
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v3
@@ -36,6 +37,10 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    # Permissão de publicar só no job que publica, que não roda código de terceiros.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

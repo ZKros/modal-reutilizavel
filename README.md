@@ -86,6 +86,10 @@ body.modal-open { overflow: hidden; }
 | `close(valor?, id?)` | Fecha o modal indicado ou o de cima, enviando o valor |
 | `isOpen(id)` / `opened()` | Consulta os modais abertos (`opened` é um signal) |
 
+## Segurança
+
+O componente não usa `innerHTML` nem `bypassSecurityTrust*`: todo texto passa pelo escape do Angular. A demo roda com Content-Security-Policy estrita gerada no build, sem recursos de terceiros, e o CI verifica as dependências. Detalhes em [SECURITY.md](SECURITY.md).
+
 ## Rodando o projeto
 
 ```bash
