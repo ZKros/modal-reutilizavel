@@ -10,6 +10,11 @@ updates:
         patterns: ['@angular/*', '@angular-devkit/*']
       dependencias:
         update-types: [minor, patch]
+    ignore:
+      # O TypeScript 7.0 ainda não tem a API de compilação que o compilador do Angular usa.
+      # Ela volta na 7.1, e o Dependabot vai propor essa versão normalmente.
+      - dependency-name: typescript
+        versions: ["7.0.x"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

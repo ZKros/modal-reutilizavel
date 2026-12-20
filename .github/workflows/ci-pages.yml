@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,6 +33,10 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    # Uma publicação por vez, sem interromper a que está em andamento; os testes de PRs rodam em paralelo.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     # Permissão de publicar só no job que publica, que não roda código de terceiros.
     permissions:
       pages: write
