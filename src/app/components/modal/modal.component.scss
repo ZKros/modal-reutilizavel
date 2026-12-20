@@ -1,92 +1,116 @@
+// Cores e medidas configuráveis por variáveis CSS no projeto que usa o modal.
 .modal {
-  position: fixed;
-  top: 50%;
-  left: 50%;
+  --modal-bg: #fff;
+  --modal-title: #184082;
+  --modal-muted: #6b7280;
+  --modal-radius: 12px;
+  --modal-backdrop: rgb(15 23 42 / 0.5);
 
-  padding: 34px 5px 34px 10px;
+  // margin: auto centraliza o <dialog> aberto com showModal(); resets globais costumam zerar isso.
+  margin: auto;
+  border: 0;
+  padding: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--modal-radius);
+  background: var(--modal-bg);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+  overflow: hidden;
 
-  box-shadow: 0 2px 8px #333;
-  border-radius: 8px;
+  &[open] {
+    animation: modal-in 220ms ease-out;
+  }
+  &[open]::backdrop {
+    background: var(--modal-backdrop);
+    animation: backdrop-in 220ms ease-out;
+  }
 
-  transform: translate(-50%, -50%);
-
-  background: #fff;
-
-  z-index: 10;
-
-  .modal__item {
-    .modal__header {
-      position: relative;
-      bottom: 15px;
-      left: 10px;
-
-      h5 {
-        color: #184082;
-        margin-bottom: 0;
-        font-size: 1.1rem;
-        font-weight: bold;
-
-        i {
-          position: relative;
-          top: 3px;
-        }
-      }
-
-      small {
-        color: #acacac;
-      }
-
-      .close {
-        background: none;
-        color: #acacac !important;
-
-        border: none;
-
-        position: relative;
-        float: right;
-        bottom: 20px;
-        right: 23px;
-
-        font-size: 20px;
-
-        cursor: pointer;
-      }
-    }
-
-    .modal__content {
-      overflow-y: scroll;
-    }
+  &.modal--closing {
+    animation: modal-out 180ms ease-in forwards;
+  }
+  &.modal--closing::backdrop {
+    animation: backdrop-out 180ms ease-in forwards;
   }
 }
 
-.overlay {
-  width: 100vw;
-  height: 100vh;
+.modal--sm { width: 540px; }
+.modal--md { width: 720px; }
+.modal--lg { width: 960px; }
 
-  opacity: 0.5;
-  background: #000;
-
-  position: fixed;
-  top: 0;
-  left: 0;
+.modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
 }
 
-.sm {
-  width: 540px;
-  max-width: 80vw;
-  max-height: 80vh;
-}
-.md {
-  width: 720px;
-  max-width: 80vw;
-  max-height: 80vh;
-}
-.lg {
-  width: 960px;
-  max-width: 80vw;
-  max-height: 80vh;
+.modal__header,
+.modal__custom-header {
+  padding: 24px 56px 0 24px;
 }
 
-body.modal-open {
-  overflow: hidden;
+.modal__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--modal-title);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.modal__subtitle {
+  margin: 4px 0 0;
+  color: var(--modal-muted);
+  font-size: 0.875rem;
+}
+
+.modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--modal-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.06);
+    color: #111;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--modal-title);
+    outline-offset: 2px;
+  }
+}
+
+.modal__content {
+  padding: 16px 24px 24px;
+  overflow-y: auto;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes modal-out {
+  to { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes backdrop-out {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal::backdrop {
+    animation: none !important;
+  }
 }

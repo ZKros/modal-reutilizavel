@@ -1,0 +1,147 @@
+<main class="page">
+  <header class="hero">
+    <h1>Modal reutilizável para Angular</h1>
+    <p>
+      Acessível (foco preso, Esc e clique fora para fechar), com animação de entrada e saída, retorno de dados ao fechar e
+      modais empilhados. Feito com o elemento <code>&lt;dialog&gt;</code> nativo e signals.
+    </p>
+    <a href="https://github.com/ZKros/modal-reutilizavel" target="_blank" rel="noopener">Ver o código no GitHub</a>
+  </header>
+
+  <section class="examples">
+    <article class="card">
+      <h2>Cabeçalho padrão e retorno de dados</h2>
+      <p>Título, subtítulo e ícone. O valor digitado volta para quem abriu o modal.</p>
+      <button type="button" class="btn" (click)="open('form')">Abrir formulário</button>
+    </article>
+
+    <article class="card">
+      <h2>Confirmação</h2>
+      <p>Modal pequeno que devolve <code>true</code> ou <code>false</code>.</p>
+      <button type="button" class="btn" (click)="open('confirm')">Excluir item</button>
+    </article>
+
+    <article class="card">
+      <h2>Cabeçalho personalizado</h2>
+      <p>Substitui o cabeçalho padrão por qualquer template.</p>
+      <button type="button" class="btn" (click)="open('custom')">Abrir modal grande</button>
+    </article>
+
+    <article class="card">
+      <h2>Modais empilhados</h2>
+      <p>Um modal abre outro; Esc e "fechar" agem só no que está por cima.</p>
+      <button type="button" class="btn" (click)="open('stack-1')">Abrir o primeiro</button>
+    </article>
+
+    <article class="card">
+      <h2>Conteúdo longo</h2>
+      <p>O conteúdo rola dentro do modal e a página atrás fica travada.</p>
+      <button type="button" class="btn" (click)="open('long')">Abrir lista</button>
+    </article>
+
+    <article class="card">
+      <h2>Tooltips em CSS</h2>
+      <p>Sem JavaScript, só com atributos.</p>
+      <div class="tooltips">
+        <span class="tooltip" tooltip-title="Tooltip em cima" tooltip-position="top" tabindex="0">Em cima</span>
+        <span class="tooltip" tooltip-title="Tooltip embaixo" tooltip-position="bottom" tabindex="0">Embaixo</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="log" aria-live="polite">
+    <h2>Retorno dos modais</h2>
+    @if (log().length) {
+      <ul>
+        @for (entry of log(); track $index) {
+          <li>{{ entry }}</li>
+        }
+      </ul>
+    } @else {
+      <p>Abra um modal e feche para ver o valor devolvido aqui.</p>
+    }
+  </section>
+</main>
+
+<app-modal id="form" size="sm">
+  <modal title="Novo contato" subTitle="O nome volta para a página ao salvar" icon="ri-user-add-line" iconPosition="left">
+    <ng-template appModalContent>
+      <form (submit)="$event.preventDefault(); saveName()">
+        <label class="field">
+          Nome
+          <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" autocomplete="off" />
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn--ghost" (click)="closeTop()">Cancelar</button>
+          <button type="submit" class="btn">Salvar</button>
+        </div>
+      </form>
+    </ng-template>
+  </modal>
+</app-modal>
+
+<app-modal id="confirm" size="sm" [closeOnBackdrop]="false">
+  <modal title="Excluir item?" icon="ri-delete-bin-line" iconPosition="left">
+    <ng-template appModalContent>
+      <p>Essa ação não pode ser desfeita. Este modal não fecha com clique fora, para evitar fechar sem querer.</p>
+      <div class="actions">
+        <button type="button" class="btn btn--ghost" (click)="answer(false)">Cancelar</button>
+        <button type="button" class="btn btn--danger" (click)="answer(true)">Excluir</button>
+      </div>
+    </ng-template>
+  </modal>
+</app-modal>
+
+<app-modal id="custom" size="lg">
+  <modal>
+    <ng-template appModalHeader>
+      <div class="custom-header">
+        <i class="ri-sparkling-2-fill" aria-hidden="true"></i>
+        <div>
+          <h2>Cabeçalho personalizado</h2>
+          <p>Qualquer HTML pode entrar aqui.</p>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template appModalContent>
+      <p>
+        O conteúdo é um <code>ng-template</code>, então só é criado quando o modal abre e é destruído ao fechar. Isso
+        evita manter componentes pesados vivos sem necessidade.
+      </p>
+    </ng-template>
+  </modal>
+</app-modal>
+
+<app-modal id="stack-1" size="md">
+  <modal title="Primeiro modal" subTitle="Abra o segundo por cima deste" icon="ri-stack-line" iconPosition="left">
+    <ng-template appModalContent>
+      <p>Ao fechar o segundo, este continua aberto.</p>
+      <div class="actions">
+        <button type="button" class="btn" (click)="open('stack-2')">Abrir o segundo</button>
+      </div>
+    </ng-template>
+  </modal>
+</app-modal>
+
+<app-modal id="stack-2" size="sm">
+  <modal title="Segundo modal" icon="ri-stack-fill" iconPosition="left">
+    <ng-template appModalContent>
+      <p>Pressione Esc: só este modal fecha.</p>
+      <div class="actions">
+        <button type="button" class="btn" (click)="closeTop()">Fechar este</button>
+      </div>
+    </ng-template>
+  </modal>
+</app-modal>
+
+<app-modal id="long" size="md">
+  <modal title="Lista longa" subTitle="Role dentro do modal">
+    <ng-template appModalContent>
+      <ul class="list">
+        @for (item of items; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </ng-template>
+  </modal>
+</app-modal>
