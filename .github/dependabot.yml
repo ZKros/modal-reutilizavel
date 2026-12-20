@@ -1,10 +1,13 @@
-# Abre pull requests de atualização quando sair correção de segurança ou nova versão.
+# Só segurança: atualizações comuns ficam desligadas (open-pull-requests-limit: 0), mas o
+# Dependabot continua abrindo PRs quando uma dependência tem vulnerabilidade conhecida.
+# Para atualizar versões, rode npm outdated / npm update e os testes.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       angular:
         patterns: ['@angular/*', '@angular-devkit/*']
@@ -12,10 +15,11 @@ updates:
         update-types: [minor, patch]
     ignore:
       # O TypeScript 7.0 ainda não tem a API de compilação que o compilador do Angular usa.
-      # Ela volta na 7.1, e o Dependabot vai propor essa versão normalmente.
+      # Ela volta na 7.1; vale testar essa atualização quando sair.
       - dependency-name: typescript
         versions: ["7.0.x"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 0
